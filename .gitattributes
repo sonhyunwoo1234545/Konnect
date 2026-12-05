@@ -1,0 +1,19 @@
+# Normalize text files to LF on every platform
+* text=auto eol=lf
+
+# Keep binary files byte-for-byte
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+*.eot binary
+*.pdf binary
+*.mp4 binary
+*.webm binary

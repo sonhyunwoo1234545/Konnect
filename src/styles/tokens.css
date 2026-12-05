@@ -1,0 +1,9 @@
+/*
+ * Design tokens. No design is confirmed yet, so only the font is set and Tailwind's default
+ * palette stays available. Add brand colors here once the design is decided.
+ */
+@theme {
+  --font-sans:
+    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+    system-ui, sans-serif;
+}
