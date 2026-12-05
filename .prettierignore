@@ -1,0 +1,8 @@
+dist
+coverage
+package-lock.json
+
+# Personal files excluded through .git/info/exclude, which Prettier does not read
+.ai-collab
+AGENTS.md
+CLAUDE.local.md
