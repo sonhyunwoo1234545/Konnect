@@ -7,9 +7,9 @@ import { Link, Outlet } from 'react-router'
 export default function AppLayout() {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="border-b border-neutral-200 bg-white">
+      <header className="border-b border-gray-200 bg-white">
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center px-4 md:px-8">
-          <Link to="/" className="text-lg font-semibold">
+          <Link to="/" className="text-lg font-bold text-brand-navy">
             Konnect
           </Link>
         </div>
