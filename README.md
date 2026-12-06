@@ -81,5 +81,6 @@ docs/          회고록, AI 활용 내역
 ## 문서
 
 - [기획서](docs/PLANNING.md)
+- [디자인 기준](docs/DESIGN.md)
 - [개발 회고록](docs/RETROSPECTIVE.md)
 - [AI 활용 내역](docs/AI_USAGE.md)
