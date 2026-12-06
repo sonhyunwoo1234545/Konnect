@@ -1,8 +1,39 @@
 /*
- * Design tokens. No design is confirmed yet, so only the font is set and Tailwind's default
- * palette stays available. Add brand colors here once the design is decided.
+ * Design tokens. Each color here becomes a Tailwind class (`bg-brand-navy`, `text-gray-700`, ...).
+ * Tailwind's default palette is removed so screens can only use these colors.
+ * Usage and contrast ratios are documented in docs/DESIGN.md.
  */
 @theme {
+  --color-*: initial;
+
+  /* Brand: taken from the logo */
+  --color-brand-navy: #004f9f;
+  --color-brand-navy-strong: #003e7e;
+  --color-brand-navy-weak: #e8f1fb;
+  --color-brand-yellow: #ffce44;
+  --color-brand-gray: #575756;
+
+  /* Grays: text, borders and backgrounds */
+  --color-white: #ffffff;
+  --color-gray-900: #191f28;
+  --color-gray-700: #4e5968;
+  --color-gray-500: #6b7684;
+  --color-gray-400: #8b95a1;
+  --color-gray-200: #e5e8eb;
+  --color-gray-100: #f2f4f6;
+
+  /* Status: text color on its `-weak` background */
+  --color-success: #1d6b3f;
+  --color-success-weak: #e7f6ef;
+  --color-danger: #c81e2e;
+  --color-danger-weak: #fdecee;
+  --color-warning: #8a5a00;
+  --color-warning-weak: #fff6dc;
+
+  /* Deadline emphasis (D-day, closing today) on white */
+  --color-urgent: #e02d3c;
+
+  /* Typography */
   --font-sans:
     'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
     system-ui, sans-serif;
