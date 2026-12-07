@@ -19,6 +19,17 @@ describe('AppRoutes', () => {
     ).toBeInTheDocument()
   })
 
+  it.each([
+    ['/calendar', '달력'],
+    ['/me', '마이'],
+    ['/programs/42', '공고 상세'],
+  ])('shows the page for %s', (path, heading) => {
+    renderAt(path)
+    expect(
+      screen.getByRole('heading', { level: 1, name: heading }),
+    ).toBeInTheDocument()
+  })
+
   it('shows the not-found page for an unknown path', () => {
     renderAt('/no-such-page')
     expect(
