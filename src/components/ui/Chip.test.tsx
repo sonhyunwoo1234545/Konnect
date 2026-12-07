@@ -24,6 +24,26 @@ describe('Chip', () => {
     expect(chip).toHaveAttribute('aria-pressed', 'false')
   })
 
+  it.each([true, false])(
+    'looks disabled and ignores hover when disabled (selected: %s)',
+    (selected) => {
+      render(
+        <Chip selected={selected} disabled>
+          국제교류
+        </Chip>,
+      )
+      const chip = screen.getByRole('button', { name: '국제교류' })
+      expect(chip).toBeDisabled()
+      expect(chip).toHaveClass('disabled:bg-gray-100', 'disabled:text-gray-500')
+      const hovers = chip.className
+        .split(' ')
+        .filter((name) => name.includes('hover:'))
+      expect(hovers.every((name) => name.startsWith('not-disabled:'))).toBe(
+        true,
+      )
+    },
+  )
+
   it('does not submit a surrounding form', () => {
     render(
       <form>
