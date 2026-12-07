@@ -6,12 +6,15 @@ export type ButtonSize = 'md' | 'lg'
 const base =
   'inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:cursor-not-allowed'
 
+// Hover styles use `not-disabled:` so a disabled button does not react to the pointer.
+// (`enabled:` would not match links styled with `buttonStyles()`.)
 const variants: Record<ButtonVariant, string> = {
   primary:
-    'bg-brand-navy text-white hover:bg-brand-navy-strong disabled:bg-gray-200 disabled:text-gray-500',
+    'bg-brand-navy text-white not-disabled:hover:bg-brand-navy-strong disabled:bg-gray-200 disabled:text-gray-500',
   secondary:
-    'border border-gray-200 bg-white text-gray-900 hover:bg-gray-100 disabled:text-gray-500',
-  ghost: 'text-brand-navy hover:bg-brand-navy-weak disabled:text-gray-500',
+    'border border-gray-200 bg-white text-gray-900 not-disabled:hover:bg-gray-100 disabled:bg-gray-100 disabled:text-gray-500',
+  ghost:
+    'text-brand-navy not-disabled:hover:bg-brand-navy-weak disabled:text-gray-500',
 }
 
 const sizes: Record<ButtonSize, string> = {
