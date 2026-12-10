@@ -32,6 +32,12 @@ describe('programRepository', () => {
     expect(getProgram('nope', TODAY)).toBeUndefined()
   })
 
+  it('keeps conditions the profile cannot check, such as team size', () => {
+    expect(
+      getProgram('campus-sports-league', TODAY)?.otherRequirements,
+    ).toContain('팀당 7~10명으로 신청')
+  })
+
   it('does not expose the offset fields', () => {
     expect(listPrograms(TODAY)[0]).not.toHaveProperty('deadlineOffset')
   })
