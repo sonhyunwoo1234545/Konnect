@@ -11,7 +11,7 @@ export default function AppLayout() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 border-b border-gray-200 bg-white">
+      <header className="sticky top-0 z-20 border-b border-gray-200 bg-white">
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4 md:h-16 md:px-8">
           <Link to="/" className="text-lg font-bold text-brand-navy md:text-xl">
             Konnect
@@ -47,7 +47,7 @@ export default function AppLayout() {
 
       <nav
         aria-label="하단 메뉴"
-        className="fixed inset-x-0 bottom-0 z-10 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <ul className="grid h-16 grid-cols-3">
           {NAV_ITEMS.map((item) => {
