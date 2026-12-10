@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   CATEGORIES,
   COLLEGES,
@@ -7,13 +7,19 @@ import {
   INCOME_MAX,
   NATIONALITIES,
 } from '../domain/program'
-import { getProgram, listPrograms } from './programRepository'
+import { toDateKey } from '../lib/date'
+import {
+  ANCHOR_KEY,
+  getProgram,
+  getSampleAnchor,
+  listPrograms,
+} from './programRepository'
 import { SAMPLE_PROGRAMS } from './samplePrograms'
 
 const TODAY = new Date(2026, 11, 11)
 
 describe('programRepository', () => {
-  it('turns date offsets into dates relative to today', () => {
+  it('turns date offsets into dates relative to the anchor day', () => {
     const program = getProgram('scholarship-merit', TODAY)
     expect(program?.applyStart).toBe('2026-12-04')
     expect(program?.deadline).toBe('2026-12-16')
@@ -23,7 +29,7 @@ describe('programRepository', () => {
     expect(getProgram('job-mentoring', TODAY)?.deadline).toBeNull()
   })
 
-  it('moves the dates when the day changes', () => {
+  it('moves the dates with the anchor', () => {
     const next = getProgram('scholarship-merit', new Date(2026, 11, 12))
     expect(next?.deadline).toBe('2026-12-17')
   })
@@ -31,7 +37,44 @@ describe('programRepository', () => {
   it('returns undefined for an unknown id', () => {
     expect(getProgram('nope', TODAY)).toBeUndefined()
   })
+})
 
+describe('sample anchor', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+    window.localStorage.clear()
+  })
+
+  it('remembers the first visit so deadlines come closer each day', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date(2026, 11, 11, 9))
+    expect(getProgram('scholarship-merit')?.deadline).toBe('2026-12-16')
+    expect(window.localStorage.getItem(ANCHOR_KEY)).toBe('2026-12-11')
+
+    vi.setSystemTime(new Date(2026, 11, 13, 9))
+    expect(getProgram('scholarship-merit')?.deadline).toBe('2026-12-16')
+  })
+
+  it('starts from today for a new visitor', () => {
+    expect(toDateKey(getSampleAnchor(new Date(2027, 0, 20)))).toBe('2027-01-20')
+  })
+
+  it('replaces a broken stored anchor', () => {
+    window.localStorage.setItem(ANCHOR_KEY, '2026-02-31')
+    expect(toDateKey(getSampleAnchor(TODAY))).toBe('2026-12-11')
+    expect(window.localStorage.getItem(ANCHOR_KEY)).toBe('2026-12-11')
+  })
+
+  it('falls back to today when storage is unavailable', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    expect(toDateKey(getSampleAnchor(TODAY))).toBe('2026-12-11')
+    vi.restoreAllMocks()
+  })
+})
+
+describe('repository extras', () => {
   it('keeps conditions the profile cannot check, such as team size', () => {
     expect(
       getProgram('campus-sports-league', TODAY)?.otherRequirements,
