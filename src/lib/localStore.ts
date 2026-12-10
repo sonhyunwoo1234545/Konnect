@@ -14,6 +14,17 @@ export function createLocalStore<T>(
   let cache: { value: T } | undefined
   const listeners = new Set<() => void>()
 
+  // Listen for other tabs for the whole lifetime of the store, not only while a component is
+  // subscribed: otherwise a change made while nobody was listening would leave a stale cache.
+  if (typeof window !== 'undefined') {
+    window.addEventListener('storage', (event) => {
+      if (event.key === key || event.key === null) {
+        cache = undefined
+        listeners.forEach((listener) => listener())
+      }
+    })
+  }
+
   function read(): T {
     if (!cache) {
       let value = fallback
@@ -40,16 +51,8 @@ export function createLocalStore<T>(
 
   function subscribe(listener: () => void) {
     listeners.add(listener)
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === key || event.key === null) {
-        cache = undefined
-        listener()
-      }
-    }
-    window.addEventListener('storage', onStorage)
     return () => {
       listeners.delete(listener)
-      window.removeEventListener('storage', onStorage)
     }
   }
 

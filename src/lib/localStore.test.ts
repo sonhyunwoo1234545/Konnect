@@ -52,6 +52,26 @@ describe('createLocalStore', () => {
     expect(result.current).toBe(7)
   })
 
+  it('drops its cache when another tab changes the value while nothing is subscribed', () => {
+    const store = createLocalStore('test:unsubscribed', parseNumber, 0)
+    const { unmount } = renderHook(() => store.useValue())
+    store.write(1)
+    unmount()
+    window.localStorage.setItem('test:unsubscribed', '4')
+    window.dispatchEvent(
+      new StorageEvent('storage', { key: 'test:unsubscribed' }),
+    )
+    expect(store.read()).toBe(4)
+  })
+
+  it('ignores storage events for other keys', () => {
+    const store = createLocalStore('test:mine', parseNumber, 0)
+    store.write(2)
+    window.localStorage.setItem('test:mine', '8')
+    window.dispatchEvent(new StorageEvent('storage', { key: 'test:other' }))
+    expect(store.read()).toBe(2)
+  })
+
   it('picks up a change made in another tab', () => {
     const store = createLocalStore('test:tab', parseNumber, 0)
     const { result } = renderHook(() => store.useValue())
