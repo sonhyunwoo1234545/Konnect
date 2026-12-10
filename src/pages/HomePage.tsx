@@ -1,9 +1,15 @@
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { SearchIcon } from '../components/icons/ActionIcons'
 import Button from '../components/ui/Button'
+import { buttonStyles } from '../components/ui/buttonStyles'
+import Card from '../components/ui/Card'
 import Chip from '../components/ui/Chip'
 import { listPrograms } from '../data/programRepository'
 import { CATEGORIES, type CategoryId } from '../domain/program'
+import {
+  ELIGIBILITY_META,
+  evaluateEligibility,
+} from '../features/eligibility/eligibility'
 import ProgramCard from '../features/programs/ProgramCard'
 import {
   DEFAULT_QUERY,
@@ -15,8 +21,12 @@ import {
   type SortId,
 } from '../features/programs/programFilters'
 import { useToday } from '../lib/useToday'
+import { hasAnyProfileField, useProfile } from '../stores/profileStore'
 
-/** Filters live in the URL (`?category=&q=&sort=`) so they survive going back from a detail page. */
+/**
+ * Filters live in the URL (`?category=&q=&sort=&eligible=1`) so they survive going back from a
+ * detail page.
+ */
 function useProgramQuery() {
   const [params, setParams] = useSearchParams()
   const category = params.get('category')
@@ -25,6 +35,7 @@ function useProgramQuery() {
     category: isCategoryId(category) ? category : DEFAULT_QUERY.category,
     search: params.get('q') ?? DEFAULT_QUERY.search,
     sort: isSortId(sort) ? sort : DEFAULT_QUERY.sort,
+    eligibleOnly: params.get('eligible') === '1',
   }
 
   function update(next: Partial<ProgramQuery>) {
@@ -33,6 +44,7 @@ function useProgramQuery() {
     if (merged.category) nextParams.set('category', merged.category)
     if (merged.search) nextParams.set('q', merged.search)
     if (merged.sort !== DEFAULT_QUERY.sort) nextParams.set('sort', merged.sort)
+    if (merged.eligibleOnly) nextParams.set('eligible', '1')
     setParams(nextParams, { replace: true })
   }
 
@@ -42,8 +54,20 @@ function useProgramQuery() {
 export default function HomePage() {
   const [query, update] = useProgramQuery()
   const today = useToday()
+  const profile = useProfile()
+  const hasProfile = hasAnyProfileField(profile)
+  // Without any profile there is nothing to judge, so the eligibility filter is ignored.
+  const eligibleOnly = hasProfile && query.eligibleOnly
   const programs = queryPrograms(listPrograms(), query, today)
-  const filtered = query.category !== null || query.search.trim() !== ''
+    .map((program) => ({
+      program,
+      eligibility: evaluateEligibility(program, profile),
+    }))
+    .filter(
+      ({ eligibility }) => !eligibleOnly || eligibility.status === 'eligible',
+    )
+  const filtered =
+    query.category !== null || query.search.trim() !== '' || eligibleOnly
 
   const selectCategory = (category: CategoryId | null) => update({ category })
 
@@ -58,6 +82,22 @@ export default function HomePage() {
           지금 보이는 공고는 서비스 시연을 위해 만든 예시예요.
         </p>
       </header>
+
+      {!hasProfile && (
+        <Card className="mt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p className="font-semibold text-gray-900">
+              내 조건으로 지원 가능한 공고를 찾아보세요
+            </p>
+            <p className="mt-1 text-sm text-gray-700">
+              학년, 학점 등을 입력하면 공고마다 지원 가능 여부를 알려 드려요.
+            </p>
+          </div>
+          <Link to="/me" className={buttonStyles()}>
+            내 조건 입력하기
+          </Link>
+        </Card>
+      )}
 
       <div className="mt-6 space-y-3">
         <div className="relative">
@@ -97,6 +137,20 @@ export default function HomePage() {
           ))}
         </div>
 
+        {hasProfile && (
+          <label className="flex w-fit items-center gap-2 text-sm text-gray-900">
+            <input
+              type="checkbox"
+              checked={query.eligibleOnly}
+              onChange={(event) =>
+                update({ eligibleOnly: event.target.checked })
+              }
+              className="size-4 accent-brand-navy"
+            />
+            지원 가능한 공고만 보기
+          </label>
+        )}
+
         <div className="flex items-center justify-between">
           <p className="text-sm text-gray-700" aria-live="polite">
             공고 <strong className="text-gray-900">{programs.length}</strong>개
@@ -122,9 +176,15 @@ export default function HomePage() {
 
       {programs.length > 0 ? (
         <ul className="mt-4 grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
-          {programs.map((program) => (
+          {programs.map(({ program, eligibility }) => (
             <li key={program.id} className="flex">
-              <ProgramCard program={program} today={today} />
+              <ProgramCard
+                program={program}
+                today={today}
+                badges={
+                  hasProfile ? [ELIGIBILITY_META[eligibility.status]] : []
+                }
+              />
             </li>
           ))}
         </ul>
@@ -140,7 +200,9 @@ export default function HomePage() {
             <Button
               variant="secondary"
               className="mt-4"
-              onClick={() => update({ category: null, search: '' })}
+              onClick={() =>
+                update({ category: null, search: '', eligibleOnly: false })
+              }
             >
               필터 초기화
             </Button>
