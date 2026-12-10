@@ -95,7 +95,7 @@ export const SAMPLE_PROGRAMS: SampleProgram[] = [
       { type: 'college', allowed: ['engineering', 'software'] },
       { type: 'grade', allowed: [3, 4] },
     ],
-    otherRequirements: ['지도교수 추천서'],
+    otherRequirements: ['학부 연구실 참여', '지도교수 추천서'],
   },
   {
     id: 'job-it-intern',
@@ -178,7 +178,7 @@ export const SAMPLE_PROGRAMS: SampleProgram[] = [
     category: 'global',
     summary: '협정 대학에서 한 학기 동안 수학합니다.',
     description:
-      '2~3학년 재학생 중 평균 학점 3.0 이상인 학생을 선발합니다. 어학 성적과 면접으로 최종 선발합니다.',
+      '2~3학년 내국인 재학생 중 평균 학점 3.0 이상인 학생을 선발합니다. 어학 성적과 면접으로 최종 선발합니다.',
     startOffset: -14,
     deadlineOffset: 18,
     requirements: [
@@ -242,7 +242,7 @@ export const SAMPLE_PROGRAMS: SampleProgram[] = [
       { type: 'grade', allowed: [1, 2, 3] },
       { type: 'status', allowed: ['enrolled'] },
     ],
-    otherRequirements: ['면접'],
+    otherRequirements: ['서류 심사', '면접'],
   },
   {
     id: 'campus-startup',
