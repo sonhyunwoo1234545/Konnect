@@ -14,7 +14,7 @@ import {
   type ProgramQuery,
   type SortId,
 } from '../features/programs/programFilters'
-import { toDateKey } from '../lib/date'
+import { useToday } from '../lib/useToday'
 
 /** Filters live in the URL (`?category=&q=&sort=`) so they survive going back from a detail page. */
 function useProgramQuery() {
@@ -41,7 +41,7 @@ function useProgramQuery() {
 
 export default function HomePage() {
   const [query, update] = useProgramQuery()
-  const today = toDateKey(new Date())
+  const today = useToday()
   const programs = queryPrograms(listPrograms(), query, today)
   const filtered = query.category !== null || query.search.trim() !== ''
 

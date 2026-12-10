@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SAMPLE_PROGRAMS } from '../data/samplePrograms'
@@ -114,6 +114,21 @@ describe('HomePage', () => {
     expect(screen.getByText('조건에 맞는 공고가 없어요')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '필터 초기화' }))
     expect(cardTitles()).toHaveLength(SAMPLE_PROGRAMS.length)
+  })
+
+  it('updates deadline labels after midnight on an open page', () => {
+    renderHome()
+    expect(cardTitles()[0]).toBe('신입생 정착 장학금') // closes today (12-11)
+    vi.setSystemTime(new Date(2026, 11, 12, 9))
+    act(() => {
+      window.dispatchEvent(new Event('focus'))
+    })
+    const titles = cardTitles()
+    expect(titles[0]).toBe('학교 홍보대사 모집') // now the one closing today
+    // Yesterday's program is closed and sorts after the open and rolling ones.
+    expect(titles.indexOf('신입생 정착 장학금')).toBeGreaterThan(
+      titles.indexOf('현직자 직무 멘토링'),
+    )
   })
 
   it('says the programs are samples', () => {
