@@ -44,6 +44,32 @@ describe('createLocalStore', () => {
     expect(store.read()).toBe(5)
   })
 
+  it('keeps an unsaved value when another tab changes or clears storage', () => {
+    const setItem = vi
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementationOnce(() => {
+        throw new Error('quota')
+      })
+    const store = createLocalStore('test:unsaved', parseNumber, 0)
+    store.write(6)
+    setItem.mockRestore()
+    window.dispatchEvent(new StorageEvent('storage', { key: null }))
+    window.dispatchEvent(new StorageEvent('storage', { key: 'test:unsaved' }))
+    expect(store.read()).toBe(6)
+  })
+
+  it('follows other tabs again once a write succeeds', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new Error('quota')
+    })
+    const store = createLocalStore('test:recovered', parseNumber, 0)
+    store.write(6)
+    store.write(7)
+    window.localStorage.setItem('test:recovered', '8')
+    window.dispatchEvent(new StorageEvent('storage', { key: 'test:recovered' }))
+    expect(store.read()).toBe(8)
+  })
+
   it('updates subscribed components on write', () => {
     const store = createLocalStore('test:hook', parseNumber, 0)
     const { result } = renderHook(() => store.useValue())
