@@ -255,7 +255,7 @@ export const SAMPLE_PROGRAMS: SampleProgram[] = [
     startOffset: -12,
     deadlineOffset: 6,
     requirements: [],
-    otherRequirements: ['사업계획서 심사'],
+    otherRequirements: ['개인 또는 3인 이하 팀으로 참가', '사업계획서 심사'],
   },
   {
     id: 'campus-sports-league',
@@ -267,7 +267,7 @@ export const SAMPLE_PROGRAMS: SampleProgram[] = [
     startOffset: -2,
     deadlineOffset: null,
     requirements: [],
-    otherRequirements: [],
+    otherRequirements: ['팀당 7~10명으로 신청'],
   },
   {
     id: 'campus-closed-festival',
