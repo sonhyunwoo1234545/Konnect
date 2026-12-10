@@ -30,15 +30,9 @@ export default function ProgramCard({
   badges = [],
 }: ProgramCardProps) {
   const deadline = getDeadlineInfo(program.deadline, today)
-  const closed = deadline.state === 'closed'
 
   return (
-    <article
-      className={cn(
-        'relative flex flex-col rounded-2xl border border-gray-200 bg-white p-4 transition-shadow focus-within:shadow-md hover:shadow-md md:p-5',
-        closed && 'opacity-70',
-      )}
-    >
+    <article className="relative flex w-full flex-col rounded-2xl border border-gray-200 bg-white p-4 transition-shadow focus-within:shadow-md hover:shadow-md md:p-5">
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-wrap gap-1.5">
           <Badge tone="brand">{categoryLabel(program.category)}</Badge>
