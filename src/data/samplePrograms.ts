@@ -4,6 +4,9 @@ import type { Program } from '../domain/program'
  * Sample notices for development and the demo. They are not real notices.
  * Dates are offsets from today so the list never goes stale:
  * `startOffset: -10` means "opened 10 days ago", `deadlineOffset: null` means "closes when filled".
+ *
+ * Every entry in `requirements` must be met (they are combined with AND). Descriptions must say the
+ * same thing: no "A or B" alternatives and no "preferred" groups, which the requirements cannot express.
  */
 export type SampleProgram = Omit<Program, 'applyStart' | 'deadline'> & {
   startOffset: number
@@ -101,7 +104,7 @@ export const SAMPLE_PROGRAMS: SampleProgram[] = [
     category: 'job',
     summary: '협약 IT 기업에서 6주간 인턴으로 일합니다.',
     description:
-      '서비스 기획, 개발, 데이터 직무 인턴을 모집합니다. 3~4학년 또는 졸업예정자가 지원할 수 있으며 서류와 면접으로 선발합니다.',
+      '서비스 기획, 개발, 데이터 직무 인턴을 모집합니다. 3~4학년 중 재학생과 졸업예정자가 지원할 수 있으며 서류와 면접으로 선발합니다.',
     startOffset: -5,
     deadlineOffset: 3,
     requirements: [
@@ -143,7 +146,7 @@ export const SAMPLE_PROGRAMS: SampleProgram[] = [
     category: 'job',
     summary: '취업 준비 중인 디자인 전공생의 포트폴리오를 첨삭합니다.',
     description:
-      '조형대학·예술대학 4학년 또는 졸업예정자를 대상으로 현직 디자이너가 포트폴리오를 첨삭합니다.',
+      '조형대학·예술대학 4학년(졸업예정자 포함)을 대상으로 현직 디자이너가 포트폴리오를 첨삭합니다.',
     startOffset: -4,
     deadlineOffset: 14,
     requirements: [
@@ -159,7 +162,7 @@ export const SAMPLE_PROGRAMS: SampleProgram[] = [
     category: 'job',
     summary: '금융권 취업을 위한 8주 교육 과정입니다.',
     description:
-      '경상대학·경영대학 학생을 우선 선발하며, 평균 학점 3.0 이상이어야 합니다. 수료자에게는 수료증을 발급합니다.',
+      '경상대학·경영대학 학생 중 평균 학점 3.0 이상인 학생이 지원할 수 있습니다. 수료자에게는 수료증을 발급합니다.',
     startOffset: -6,
     deadlineOffset: 7,
     requirements: [
@@ -356,7 +359,7 @@ export const SAMPLE_PROGRAMS: SampleProgram[] = [
     category: 'korean',
     summary: '유학생의 한국어 학습을 돕는 튜터를 모집합니다.',
     description:
-      '글로벌인문·지역대학 내국인 재학생을 우선 선발하며, 평균 학점 3.0 이상이어야 합니다.',
+      '글로벌인문·지역대학 내국인 학생 중 평균 학점 3.0 이상인 학생이 지원할 수 있습니다.',
     startOffset: -3,
     deadlineOffset: 9,
     requirements: [
