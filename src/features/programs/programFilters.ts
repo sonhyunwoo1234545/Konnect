@@ -17,12 +17,15 @@ export type ProgramQuery = {
   category: CategoryId | null
   search: string
   sort: SortId
+  /** Show only programs judged 지원 가능. Applied by the screen, which knows the profile. */
+  eligibleOnly: boolean
 }
 
 export const DEFAULT_QUERY: ProgramQuery = {
   category: null,
   search: '',
   sort: 'deadline',
+  eligibleOnly: false,
 }
 
 export function isCategoryId(value: string | null): value is CategoryId {
