@@ -1,0 +1,64 @@
+import { act, renderHook } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createLocalStore } from './localStore'
+
+const parseNumber = (raw: unknown) => (typeof raw === 'number' ? raw : 0)
+
+afterEach(() => {
+  window.localStorage.clear()
+  vi.restoreAllMocks()
+})
+
+describe('createLocalStore', () => {
+  it('returns the fallback when nothing is stored', () => {
+    const store = createLocalStore('test:empty', parseNumber, 0)
+    expect(store.read()).toBe(0)
+  })
+
+  it('writes JSON to LocalStorage and reads it back', () => {
+    const store = createLocalStore('test:write', parseNumber, 0)
+    store.write(3)
+    expect(window.localStorage.getItem('test:write')).toBe('3')
+    store.resetCache()
+    expect(store.read()).toBe(3)
+  })
+
+  it('falls back on broken JSON instead of throwing', () => {
+    window.localStorage.setItem('test:broken', '{not json')
+    const store = createLocalStore('test:broken', parseNumber, 0)
+    expect(store.read()).toBe(0)
+  })
+
+  it('passes stored data through the parser', () => {
+    window.localStorage.setItem('test:parse', '"text"')
+    const store = createLocalStore('test:parse', parseNumber, 0)
+    expect(store.read()).toBe(0)
+  })
+
+  it('keeps working in memory when storage cannot be written', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('quota')
+    })
+    const store = createLocalStore('test:quota', parseNumber, 0)
+    expect(() => store.write(5)).not.toThrow()
+    expect(store.read()).toBe(5)
+  })
+
+  it('updates subscribed components on write', () => {
+    const store = createLocalStore('test:hook', parseNumber, 0)
+    const { result } = renderHook(() => store.useValue())
+    expect(result.current).toBe(0)
+    act(() => store.write(7))
+    expect(result.current).toBe(7)
+  })
+
+  it('picks up a change made in another tab', () => {
+    const store = createLocalStore('test:tab', parseNumber, 0)
+    const { result } = renderHook(() => store.useValue())
+    act(() => {
+      window.localStorage.setItem('test:tab', '9')
+      window.dispatchEvent(new StorageEvent('storage', { key: 'test:tab' }))
+    })
+    expect(result.current).toBe(9)
+  })
+})
