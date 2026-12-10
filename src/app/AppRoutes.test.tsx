@@ -15,7 +15,7 @@ describe('AppRoutes', () => {
   it('shows the home page at /', () => {
     renderAt('/')
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Konnect' }),
+      screen.getByRole('heading', { level: 1, name: '공고 모아보기' }),
     ).toBeInTheDocument()
   })
 
