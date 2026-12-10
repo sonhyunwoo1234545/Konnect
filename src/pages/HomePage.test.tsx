@@ -3,6 +3,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SAMPLE_PROGRAMS } from '../data/samplePrograms'
 import { bookmarkStore } from '../stores/bookmarkStore'
+import { profileStore, saveProfile } from '../stores/profileStore'
 import HomePage from './HomePage'
 
 function LocationProbe() {
@@ -42,7 +43,11 @@ afterEach(() => {
   vi.useRealTimers()
   window.localStorage.clear()
   bookmarkStore.resetCache()
+  profileStore.resetCache()
 })
+
+const cardOf = (title: string) =>
+  screen.getByRole('heading', { level: 2, name: title }).closest('article')!
 
 describe('HomePage', () => {
   it('lists every sample program, soonest deadline first', () => {
@@ -134,5 +139,72 @@ describe('HomePage', () => {
   it('says the programs are samples', () => {
     renderHome()
     expect(screen.getByText(/서비스 시연을 위해 만든 예시/)).toBeInTheDocument()
+  })
+})
+
+describe('HomePage eligibility', () => {
+  const PROFILE = {
+    grade: 3,
+    status: 'enrolled',
+    gpa: 3.8,
+    income: 5,
+    nationality: 'domestic',
+    college: 'business',
+  } as const
+
+  it('invites the user to enter conditions and shows no result badges', () => {
+    renderHome()
+    expect(
+      screen.getByRole('link', { name: '내 조건 입력하기' }),
+    ).toHaveAttribute('href', '/me')
+    expect(screen.queryByText('지원 가능')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('checkbox', { name: '지원 가능한 공고만 보기' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows a result badge on each card once conditions exist', () => {
+    saveProfile(PROFILE)
+    renderHome()
+    expect(
+      screen.queryByRole('link', { name: '내 조건 입력하기' }),
+    ).not.toBeInTheDocument()
+    expect(
+      within(cardOf('성적우수 장학생 선발')).getByText('지원 가능'),
+    ).toBeInTheDocument()
+    expect(
+      within(cardOf('신입생 정착 장학금')).getByText('지원 불가'),
+    ).toBeInTheDocument()
+    expect(
+      within(cardOf('IT 기업 겨울방학 인턴십')).getByText('원문 확인 필요'),
+    ).toBeInTheDocument()
+  })
+
+  it('asks for missing information on the card', () => {
+    saveProfile({ grade: 3 })
+    renderHome()
+    expect(
+      within(cardOf('성적우수 장학생 선발')).getByText('정보 입력 필요'),
+    ).toBeInTheDocument()
+  })
+
+  it('filters to eligible programs and keeps it in the URL', () => {
+    saveProfile(PROFILE)
+    renderHome()
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: '지원 가능한 공고만 보기' }),
+    )
+    expect(screen.getByTestId('location')).toHaveTextContent('eligible=1')
+    const titles = cardTitles()
+    expect(titles.length).toBeGreaterThan(0)
+    expect(titles.length).toBeLessThan(SAMPLE_PROGRAMS.length)
+    for (const title of titles) {
+      expect(within(cardOf(title!)).getByText('지원 가능')).toBeInTheDocument()
+    }
+  })
+
+  it('ignores the eligible filter in the URL when there is no profile', () => {
+    renderHome('/?eligible=1')
+    expect(cardTitles()).toHaveLength(SAMPLE_PROGRAMS.length)
   })
 })
