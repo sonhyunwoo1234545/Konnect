@@ -7,25 +7,34 @@ import {
 import { getDeadlineInfo } from './deadline'
 
 export const SORTS = [
-  { id: 'deadline', label: '마감 임박순' },
-  { id: 'latest', label: '최신 등록순' },
+  { id: 'deadline', label: '마감순' },
+  { id: 'latest', label: '최신순' },
 ] as const
 
 export type SortId = (typeof SORTS)[number]['id']
+
+/** Which programs to show: all, only 지원 가능, or only bookmarked ones. */
+export const VIEWS = [
+  { id: 'all', label: '전체' },
+  { id: 'eligible', label: '지원 가능' },
+  { id: 'saved', label: '찜' },
+] as const
+
+export type ViewId = (typeof VIEWS)[number]['id']
 
 export type ProgramQuery = {
   category: CategoryId | null
   search: string
   sort: SortId
-  /** Show only programs judged 지원 가능. Applied by the screen, which knows the profile. */
-  eligibleOnly: boolean
+  /** Applied by the screen, which knows the profile and the bookmarks. */
+  view: ViewId
 }
 
 export const DEFAULT_QUERY: ProgramQuery = {
   category: null,
   search: '',
   sort: 'deadline',
-  eligibleOnly: false,
+  view: 'all',
 }
 
 export function isCategoryId(value: string | null): value is CategoryId {
@@ -34,6 +43,10 @@ export function isCategoryId(value: string | null): value is CategoryId {
 
 export function isSortId(value: string | null): value is SortId {
   return SORTS.some((sort) => sort.id === value)
+}
+
+export function isViewId(value: string | null): value is ViewId {
+  return VIEWS.some((view) => view.id === value)
 }
 
 const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, '')

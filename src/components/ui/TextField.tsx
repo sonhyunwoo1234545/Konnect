@@ -38,7 +38,7 @@ export default function TextField({
         aria-describedby={describedByIds}
         className={cn(
           'mt-1.5 h-11 w-full rounded-xl border bg-white px-3 text-base text-gray-900 placeholder:text-gray-500',
-          error ? 'border-danger' : 'border-gray-200 focus:border-brand-navy',
+          error ? 'border-danger' : 'border-gray-200 focus:border-accent',
         )}
       />
       {message && (

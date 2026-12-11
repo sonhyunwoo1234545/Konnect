@@ -10,11 +10,10 @@ const base =
 // (`enabled:` would not match links styled with `buttonStyles()`.)
 const variants: Record<ButtonVariant, string> = {
   primary:
-    'bg-brand-navy text-white not-disabled:hover:bg-brand-navy-strong disabled:bg-gray-200 disabled:text-gray-500',
+    'bg-accent text-white not-disabled:hover:bg-accent-strong disabled:bg-gray-200 disabled:text-gray-500',
   secondary:
     'border border-gray-200 bg-white text-gray-900 not-disabled:hover:bg-gray-100 disabled:bg-gray-100 disabled:text-gray-500',
-  ghost:
-    'text-brand-navy not-disabled:hover:bg-brand-navy-weak disabled:text-gray-500',
+  ghost: 'text-accent not-disabled:hover:bg-accent-weak disabled:text-gray-500',
 }
 
 const sizes: Record<ButtonSize, string> = {

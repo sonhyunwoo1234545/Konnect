@@ -41,7 +41,7 @@ export const ELIGIBILITY_META: Record<
   },
   ineligible: {
     label: '지원 불가',
-    tone: 'danger',
+    tone: 'neutral',
     description: '충족하지 못하는 조건이 있어요.',
   },
   'needs-info': {
@@ -51,7 +51,7 @@ export const ELIGIBILITY_META: Record<
   },
   'check-notice': {
     label: '원문 확인 필요',
-    tone: 'neutral',
+    tone: 'accent',
     description:
       '확인할 수 있는 조건은 모두 충족해요. 나머지 조건은 공고에서 확인해 주세요.',
   },
