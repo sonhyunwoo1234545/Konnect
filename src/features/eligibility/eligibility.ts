@@ -69,6 +69,16 @@ function formatGrades(grades: Grade[]) {
   return `${sorted.join('·')}학년`
 }
 
+/** Name of each kind of condition, e.g. for a row label on the detail page. */
+export const REQUIREMENT_LABELS: Record<Requirement['type'], string> = {
+  grade: '학년',
+  status: '학적 상태',
+  gpa: '평균 학점',
+  income: '소득분위',
+  nationality: '내국인/유학생',
+  college: '단과대학',
+}
+
 export function describeRequirement(requirement: Requirement): string {
   switch (requirement.type) {
     case 'grade':
