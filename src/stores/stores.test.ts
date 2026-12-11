@@ -7,10 +7,13 @@ import {
   useBookmarks,
 } from './bookmarkStore'
 import {
+  clearProfile,
   hasAnyProfileField,
+  parseGpaInput,
   parseProfile,
   profileStore,
   saveProfile,
+  updateProfileField,
   useProfile,
 } from './profileStore'
 
@@ -99,5 +102,41 @@ describe('bookmarks', () => {
     toggleBookmark('p1')
     bookmarkStore.resetCache()
     expect(bookmarkStore.read()).toEqual(['p2', 'p1'])
+  })
+})
+
+describe('profile field helpers', () => {
+  it('sets and removes one field without touching the others', () => {
+    saveProfile({ grade: 2, gpa: 3.1 })
+    updateProfileField('grade', 3)
+    expect(profileStore.read()).toEqual({ grade: 3, gpa: 3.1 })
+    updateProfileField('gpa', undefined)
+    expect(profileStore.read()).toEqual({ grade: 3 })
+  })
+
+  it('clears every field', () => {
+    saveProfile({ grade: 2, status: 'enrolled' })
+    clearProfile()
+    expect(profileStore.read()).toEqual({})
+    expect(hasAnyProfileField(profileStore.read())).toBe(false)
+  })
+})
+
+describe('parseGpaInput', () => {
+  it.each([
+    ['', undefined],
+    ['  ', undefined],
+    ['3', 3],
+    ['3.8', 3.8],
+    ['4.50', 4.5],
+    ['0.00', 0],
+    ['4.51', null],
+    ['5', null],
+    ['3.875', null],
+    ['-1', null],
+    ['abc', null],
+    ['3.', null],
+  ])('"%s" → %s', (text, expected) => {
+    expect(parseGpaInput(text)).toBe(expected)
   })
 })

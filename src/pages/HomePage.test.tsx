@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SAMPLE_PROGRAMS } from '../data/samplePrograms'
-import { bookmarkStore } from '../stores/bookmarkStore'
+import { bookmarkStore, toggleBookmark } from '../stores/bookmarkStore'
 import { profileStore, saveProfile } from '../stores/profileStore'
 import HomePage from './HomePage'
 
@@ -30,9 +30,33 @@ function renderHome(path = '/') {
 }
 
 const cardTitles = () =>
-  within(screen.getByRole('list'))
-    .getAllByRole('heading', { level: 2 })
-    .map((heading) => heading.textContent)
+  screen.queryByRole('list')
+    ? within(screen.getByRole('list'))
+        .getAllByRole('heading', { level: 2 })
+        .map((heading) => heading.textContent)
+    : []
+
+const cardOf = (title: string) =>
+  screen.getByRole('heading', { level: 2, name: title }).closest('article')!
+
+// Chips and view tabs include a count, e.g. "장학 5", so match the start of the name.
+const chip = (label: string) =>
+  within(screen.getByRole('group', { name: '카테고리' })).getByRole('button', {
+    name: new RegExp(`^${label}`),
+  })
+const viewTab = (label: string) =>
+  within(screen.getByRole('group', { name: '보기' })).getByRole('button', {
+    name: new RegExp(`^${label}`),
+  })
+
+const PROFILE = {
+  grade: 3,
+  status: 'enrolled',
+  gpa: 3.8,
+  income: 5,
+  nationality: 'domestic',
+  college: 'business',
+} as const
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -46,27 +70,29 @@ afterEach(() => {
   profileStore.resetCache()
 })
 
-const cardOf = (title: string) =>
-  screen.getByRole('heading', { level: 2, name: title }).closest('article')!
-
-describe('HomePage', () => {
+describe('HomePage list', () => {
   it('lists every sample program, soonest deadline first', () => {
     renderHome()
     const titles = cardTitles()
     expect(titles).toHaveLength(SAMPLE_PROGRAMS.length)
     expect(titles[0]).toBe('신입생 정착 장학금') // closes today
-    expect(screen.getByText(`${SAMPLE_PROGRAMS.length}`)).toBeInTheDocument()
+    expect(viewTab('전체')).toHaveTextContent(`${SAMPLE_PROGRAMS.length}`)
   })
 
-  it('filters by category and puts it in the URL', () => {
+  it('shows how many programs each category has', () => {
     renderHome()
-    fireEvent.click(screen.getByRole('button', { name: '한국어·문화' }))
-    expect(screen.getByRole('button', { name: '한국어·문화' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    const korean = SAMPLE_PROGRAMS.filter((p) => p.category === 'korean')
+    expect(chip('한국어·문화')).toHaveTextContent(`${korean.length}`)
+  })
+
+  it('filters by category, toggles it off, and keeps it in the URL', () => {
+    renderHome()
+    fireEvent.click(chip('한국어·문화'))
+    expect(chip('한국어·문화')).toHaveAttribute('aria-pressed', 'true')
     expect(cardTitles()).toHaveLength(3)
     expect(screen.getByTestId('location')).toHaveTextContent('?category=korean')
+    fireEvent.click(chip('한국어·문화'))
+    expect(cardTitles()).toHaveLength(SAMPLE_PROGRAMS.length)
   })
 
   it('restores filters from the URL', () => {
@@ -78,11 +104,8 @@ describe('HomePage', () => {
   })
 
   it('ignores unknown values in the URL', () => {
-    renderHome('/?category=nope&sort=random')
-    expect(screen.getByRole('button', { name: '전체' })).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
+    renderHome('/?category=nope&sort=random&view=other')
+    expect(viewTab('전체')).toHaveAttribute('aria-pressed', 'true')
     expect(cardTitles()).toHaveLength(SAMPLE_PROGRAMS.length)
   })
 
@@ -99,9 +122,7 @@ describe('HomePage', () => {
     fireEvent.change(screen.getByRole('searchbox', { name: '공고 검색' }), {
       target: { value: '인턴' },
     })
-    const jobCount = SAMPLE_PROGRAMS.filter(
-      (program) => program.category === 'job',
-    ).length
+    const jobCount = SAMPLE_PROGRAMS.filter((p) => p.category === 'job').length
     expect(cardTitles()).toHaveLength(jobCount)
   })
 
@@ -112,6 +133,13 @@ describe('HomePage', () => {
     })
     expect(cardTitles()[0]).toBe('외국인 유학생 버디 프로그램') // opened today
     expect(screen.getByTestId('location')).toHaveTextContent('?sort=latest')
+  })
+
+  it('resets search and category with the reset chip', () => {
+    renderHome('/?category=korean&q=특강')
+    fireEvent.click(chip('초기화'))
+    expect(cardTitles()).toHaveLength(SAMPLE_PROGRAMS.length)
+    expect(screen.getByRole('searchbox', { name: '공고 검색' })).toHaveValue('')
   })
 
   it('shows an empty state with a reset button', () => {
@@ -130,7 +158,6 @@ describe('HomePage', () => {
     })
     const titles = cardTitles()
     expect(titles[0]).toBe('학교 홍보대사 모집') // now the one closing today
-    // Yesterday's program is closed and sorts after the open and rolling ones.
     expect(titles.indexOf('신입생 정착 장학금')).toBeGreaterThan(
       titles.indexOf('현직자 직무 멘토링'),
     )
@@ -142,24 +169,63 @@ describe('HomePage', () => {
   })
 })
 
-describe('HomePage eligibility', () => {
-  const PROFILE = {
-    grade: 3,
-    status: 'enrolled',
-    gpa: 3.8,
-    income: 5,
-    nationality: 'domestic',
-    college: 'business',
-  } as const
+describe('HomePage views', () => {
+  it('shows bookmarked programs in the 찜 view', () => {
+    toggleBookmark('global-exchange')
+    renderHome()
+    expect(viewTab('찜')).toHaveTextContent('1')
+    fireEvent.click(viewTab('찜'))
+    expect(cardTitles()).toEqual(['해외 교환학생 파견'])
+    expect(screen.getByTestId('location')).toHaveTextContent('?view=saved')
+  })
 
+  it('tells filters apart from an empty 찜 view', () => {
+    toggleBookmark('global-exchange')
+    renderHome('/?view=saved&q=없는공고')
+    expect(
+      screen.queryByText('아직 찜한 공고가 없어요'),
+    ).not.toBeInTheDocument()
+    expect(screen.getByText('조건에 맞는 공고가 없어요')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '필터 초기화' }))
+    expect(cardTitles()).toEqual(['해외 교환학생 파견'])
+  })
+
+  it('explains an empty 찜 view', () => {
+    renderHome('/?view=saved')
+    expect(screen.getByText('아직 찜한 공고가 없어요')).toBeInTheDocument()
+  })
+
+  it('asks for conditions in the 지원 가능 view when none are saved', () => {
+    renderHome('/?view=eligible')
+    expect(viewTab('지원 가능')).toHaveTextContent('0')
+    expect(
+      screen.getByText(
+        '내 조건을 입력하면 지원 가능한 공고를 모아 볼 수 있어요',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('lists only eligible programs in the 지원 가능 view', () => {
+    saveProfile(PROFILE)
+    renderHome('/?view=eligible')
+    const titles = cardTitles()
+    expect(titles.length).toBeGreaterThan(0)
+    expect(titles.length).toBeLessThan(SAMPLE_PROGRAMS.length)
+    for (const title of titles) {
+      expect(within(cardOf(title!)).getByText('지원 가능')).toBeInTheDocument()
+    }
+    expect(viewTab('지원 가능')).toHaveTextContent(`${titles.length}`)
+  })
+})
+
+describe('HomePage eligibility badges', () => {
   it('invites the user to enter conditions and shows no result badges', () => {
     renderHome()
     expect(
-      screen.getByRole('link', { name: '내 조건 입력하기' }),
+      screen.getAllByRole('link', { name: '내 조건 입력하기' })[0],
     ).toHaveAttribute('href', '/me')
-    expect(screen.queryByText('지원 가능')).not.toBeInTheDocument()
     expect(
-      screen.queryByRole('checkbox', { name: '지원 가능한 공고만 보기' }),
+      within(cardOf('성적우수 장학생 선발')).queryByText('지원 가능'),
     ).not.toBeInTheDocument()
   })
 
@@ -186,25 +252,5 @@ describe('HomePage eligibility', () => {
     expect(
       within(cardOf('성적우수 장학생 선발')).getByText('정보 입력 필요'),
     ).toBeInTheDocument()
-  })
-
-  it('filters to eligible programs and keeps it in the URL', () => {
-    saveProfile(PROFILE)
-    renderHome()
-    fireEvent.click(
-      screen.getByRole('checkbox', { name: '지원 가능한 공고만 보기' }),
-    )
-    expect(screen.getByTestId('location')).toHaveTextContent('eligible=1')
-    const titles = cardTitles()
-    expect(titles.length).toBeGreaterThan(0)
-    expect(titles.length).toBeLessThan(SAMPLE_PROGRAMS.length)
-    for (const title of titles) {
-      expect(within(cardOf(title!)).getByText('지원 가능')).toBeInTheDocument()
-    }
-  })
-
-  it('ignores the eligible filter in the URL when there is no profile', () => {
-    renderHome('/?eligible=1')
-    expect(cardTitles()).toHaveLength(SAMPLE_PROGRAMS.length)
   })
 })
