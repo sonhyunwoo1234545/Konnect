@@ -107,6 +107,24 @@ describe('CalendarPage', () => {
     },
   )
 
+  it('stops at the first and last supported months', () => {
+    toggleBookmark('scholarship-merit')
+    renderCalendar('/calendar?month=1970-01')
+    expect(screen.getByRole('button', { name: '이전 달' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '다음 달' })).toBeEnabled()
+  })
+
+  it('cannot move past the last supported month', () => {
+    toggleBookmark('scholarship-merit')
+    renderCalendar('/calendar?month=2100-12')
+    const next = screen.getByRole('button', { name: '다음 달' })
+    expect(next).toBeDisabled()
+    fireEvent.click(next)
+    expect(
+      screen.getByRole('heading', { level: 2, name: '2100년 12월' }),
+    ).toBeInTheDocument()
+  })
+
   it('lists this month and rolling programs in the list view', () => {
     toggleBookmark('global-exchange') // ends 12-29
     toggleBookmark('job-mentoring') // rolling

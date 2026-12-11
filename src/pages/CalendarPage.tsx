@@ -18,7 +18,7 @@ import { useToday } from '../lib/useToday'
 import { useBookmarks } from '../stores/bookmarkStore'
 
 const iconButton =
-  'inline-flex size-8 items-center justify-center rounded-full text-gray-700 hover:bg-gray-100'
+  'inline-flex size-8 items-center justify-center rounded-full text-gray-700 not-disabled:hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-400'
 
 export default function CalendarPage() {
   const today = useToday()
@@ -29,6 +29,8 @@ export default function CalendarPage() {
     ? monthParam
     : toMonthKey(parseDateKey(today))
   const listView = params.get('view') === 'list'
+  const previousMonth = shiftMonth(month, -1)
+  const nextMonth = shiftMonth(month, 1)
 
   function update(next: { month?: string; list?: boolean }) {
     const nextParams = new URLSearchParams()
@@ -77,7 +79,8 @@ export default function CalendarPage() {
               <button
                 type="button"
                 aria-label="이전 달"
-                onClick={() => update({ month: shiftMonth(month, -1) })}
+                disabled={!isMonthKey(previousMonth)}
+                onClick={() => update({ month: previousMonth })}
                 className={iconButton}
               >
                 <ChevronLeftIcon width={18} height={18} />
@@ -88,7 +91,8 @@ export default function CalendarPage() {
               <button
                 type="button"
                 aria-label="다음 달"
-                onClick={() => update({ month: shiftMonth(month, 1) })}
+                disabled={!isMonthKey(nextMonth)}
+                onClick={() => update({ month: nextMonth })}
                 className={iconButton}
               >
                 <ChevronLeftIcon
