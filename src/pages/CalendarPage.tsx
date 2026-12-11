@@ -102,7 +102,12 @@ export default function CalendarPage() {
               type="button"
               aria-pressed={listView}
               onClick={() => update({ list: !listView })}
-              className="text-sm font-medium text-gray-700 hover:text-gray-900"
+              className={cn(
+                'rounded-full px-3 py-1.5 text-sm',
+                listView
+                  ? 'bg-accent-weak font-bold text-accent'
+                  : 'font-medium text-gray-700 hover:bg-gray-100',
+              )}
             >
               목록으로 보기
             </button>
