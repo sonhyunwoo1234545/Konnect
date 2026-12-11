@@ -74,10 +74,10 @@ describe('ProgramDetailPage', () => {
 
   it('bookmarks from the bottom bar', () => {
     renderDetail(['/programs/scholarship-merit'])
-    const button = screen.getByRole('button', { name: '찜하고 달력에 추가' })
+    const button = screen.getByRole('button', { name: '찜하기' })
     fireEvent.click(button)
     expect(button).toHaveAttribute('aria-pressed', 'true')
-    expect(button).toHaveTextContent('찜함 · 달력에 추가됨')
+    expect(button).toHaveTextContent('찜함')
     expect(bookmarkStore.read()).toEqual(['scholarship-merit'])
   })
 
