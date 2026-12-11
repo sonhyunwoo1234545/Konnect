@@ -116,7 +116,8 @@ export default function ProgramDetailPage() {
         </p>
       </section>
 
-      <div className="sticky bottom-[calc(1rem+env(safe-area-inset-bottom))] mt-8 flex gap-2 lg:bottom-6">
+      {/* White band behind the buttons so scrolled text never shows through. */}
+      <div className="sticky bottom-0 -mx-5 mt-8 flex gap-2 bg-white px-5 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] lg:pb-6">
         <button
           type="button"
           aria-pressed={saved}
@@ -124,7 +125,7 @@ export default function ProgramDetailPage() {
           className="flex h-14 flex-1 items-center justify-center gap-1.5 rounded-2xl bg-accent-weak px-4 text-[17px] font-bold text-accent"
         >
           <StarIcon filled={saved} width={18} height={18} />
-          {saved ? '찜함 · 달력에 추가됨' : '찜하고 달력에 추가'}
+          {saved ? '찜함' : '찜하기'}
         </button>
         <Link
           to="/me"
