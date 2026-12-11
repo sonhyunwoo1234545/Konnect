@@ -63,13 +63,20 @@ describe('AppLayout navigation', () => {
   })
 
   it('keeps the home tab active on a program detail page', () => {
-    renderAt('/programs/7')
-    for (const menu of menus()) {
-      expect(within(menu).getByRole('link', { name: '홈' })).toHaveAttribute(
-        'aria-current',
-        'page',
-      )
-    }
+    renderAt('/programs/scholarship-merit')
+    expect(
+      within(screen.getByRole('navigation', { name: '주요 메뉴' })).getByRole(
+        'link',
+        { name: '홈' },
+      ),
+    ).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('hides the mobile tab bar on a program detail page', () => {
+    renderAt('/programs/scholarship-merit')
+    expect(
+      screen.queryByRole('navigation', { name: '하단 메뉴' }),
+    ).not.toBeInTheDocument()
   })
 })
 

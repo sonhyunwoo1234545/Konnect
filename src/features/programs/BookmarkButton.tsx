@@ -1,4 +1,4 @@
-import { BookmarkIcon } from '../../components/icons/ActionIcons'
+import { StarIcon } from '../../components/icons/ActionIcons'
 import { cn } from '../../lib/cn'
 import { toggleBookmark, useBookmarks } from '../../stores/bookmarkStore'
 
@@ -8,7 +8,10 @@ type BookmarkButtonProps = {
   className?: string
 }
 
-/** Icon button that bookmarks a program. Its name says which program it is for. */
+/**
+ * Star button that bookmarks a program. Its name says which program it is for.
+ * A saved star is yellow with a darker outline so it stays visible on white.
+ */
 export default function BookmarkButton({
   programId,
   programTitle,
@@ -24,12 +27,17 @@ export default function BookmarkButton({
       aria-label={`${programTitle} 찜하기`}
       onClick={() => toggleBookmark(programId)}
       className={cn(
-        'inline-flex size-10 items-center justify-center rounded-full transition-colors hover:bg-gray-100',
-        saved ? 'text-brand-navy' : 'text-gray-400',
+        'inline-flex size-11 items-center justify-center rounded-xl transition-colors hover:bg-gray-100',
+        saved ? 'text-brand-yellow' : 'text-gray-400',
         className,
       )}
     >
-      <BookmarkIcon filled={saved} />
+      <StarIcon
+        filled={saved}
+        width={22}
+        height={22}
+        className={saved ? 'stroke-brand-yellow-strong' : undefined}
+      />
     </button>
   )
 }

@@ -22,7 +22,7 @@ describe('AppRoutes', () => {
   it.each([
     ['/calendar', '달력'],
     ['/me', '마이'],
-    ['/programs/42', '공고 상세'],
+    ['/programs/scholarship-merit', '성적우수 장학생 선발'],
   ])('shows the page for %s', (path, heading) => {
     renderAt(path)
     expect(

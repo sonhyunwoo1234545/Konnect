@@ -66,6 +66,6 @@ describe('Button', () => {
     )
     const button = screen.getByRole('button', { name: '취소' })
     expect(button).toHaveClass('bg-white', 'mt-4')
-    expect(button).not.toHaveClass('bg-brand-navy')
+    expect(button).not.toHaveClass('bg-accent')
   })
 })

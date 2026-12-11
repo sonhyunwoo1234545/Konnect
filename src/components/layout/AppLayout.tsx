@@ -1,75 +1,109 @@
 import { Link, Outlet, useLocation } from 'react-router'
+import { cn } from '../../lib/cn'
 import { isNavActive, NAV_ITEMS } from './navItems'
+
+function Logo({ className }: { className?: string }) {
+  return (
+    <Link
+      to="/"
+      className={cn('text-xl font-extrabold text-brand-navy', className)}
+    >
+      Konnect
+    </Link>
+  )
+}
+
+/** Detail pages bring their own back button and bottom actions, so the mobile bars step aside. */
+const isDetailPage = (pathname: string) => pathname.startsWith('/programs/')
 
 /**
  * Shared responsive frame.
- * - Mobile: header with the logo, and a tab bar fixed to the bottom.
- * - PC (md and up): the same tabs move into the header; the bottom bar is hidden.
+ * - PC (lg and up): a fixed sidebar with the menu; content in a centered column.
+ * - Mobile and tablet: a top bar with the logo and a floating tab bar at the bottom
+ *   (both hidden on detail pages).
  */
 export default function AppLayout() {
   const { pathname } = useLocation()
+  const detail = isDetailPage(pathname)
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-20 border-b border-gray-200 bg-white">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4 md:h-16 md:px-8">
-          <Link to="/" className="text-lg font-bold text-brand-navy md:text-xl">
-            Konnect
-          </Link>
-          <nav aria-label="주요 메뉴" className="hidden md:block">
-            <ul className="flex gap-1">
-              {NAV_ITEMS.map((item) => {
-                const active = isNavActive(pathname, item)
-                return (
-                  <li key={item.to}>
-                    <Link
-                      to={item.to}
-                      aria-current={active ? 'page' : undefined}
-                      className={`block rounded-lg px-4 py-2 text-sm font-medium ${
-                        active
-                          ? 'bg-brand-navy-weak text-brand-navy'
-                          : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
-                      }`}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
-        </div>
-      </header>
+    <div className="min-h-dvh bg-white">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col gap-7 border-r border-gray-200 bg-white px-4 py-6 lg:flex">
+        <Logo className="px-3.5 text-2xl" />
+        <nav aria-label="주요 메뉴">
+          <ul className="flex flex-col gap-1">
+            {NAV_ITEMS.map((item) => {
+              const active = isNavActive(pathname, item)
+              const Icon = item.icon
+              return (
+                <li key={item.to}>
+                  <Link
+                    to={item.to}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                      'flex items-center gap-3 rounded-xl px-3.5 py-3 text-base',
+                      active
+                        ? 'bg-gray-100 font-bold text-gray-900'
+                        : 'font-medium text-gray-700 hover:bg-gray-100',
+                    )}
+                  >
+                    <Icon />
+                    {item.label}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
+      </aside>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-6 pb-24 md:px-8 md:py-10">
-        <Outlet />
-      </main>
+      {!detail && (
+        <header className="sticky top-0 z-20 flex h-14 items-center bg-white px-5 lg:hidden">
+          <Logo />
+        </header>
+      )}
 
-      <nav
-        aria-label="하단 메뉴"
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-gray-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
-      >
-        <ul className="grid h-16 grid-cols-3">
-          {NAV_ITEMS.map((item) => {
-            const active = isNavActive(pathname, item)
-            const Icon = item.icon
-            return (
-              <li key={item.to}>
-                <Link
-                  to={item.to}
-                  aria-current={active ? 'page' : undefined}
-                  className={`flex h-full flex-col items-center justify-center gap-1 text-xs font-medium ${
-                    active ? 'text-brand-navy' : 'text-gray-500'
-                  }`}
-                >
-                  <Icon />
-                  {item.label}
-                </Link>
-              </li>
-            )
-          })}
-        </ul>
-      </nav>
+      <div className="lg:pl-60">
+        <main
+          className={cn(
+            'mx-auto w-full max-w-[600px] px-5 lg:pt-8 lg:pb-12',
+            detail ? 'pt-2 pb-8' : 'pt-2 pb-32',
+          )}
+        >
+          <Outlet />
+        </main>
+      </div>
+
+      {!detail && (
+        <nav
+          aria-label="하단 메뉴"
+          className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-20 mx-auto max-w-[400px] rounded-3xl border border-gray-200 bg-white p-1.5 shadow-[0_6px_24px_rgba(25,31,40,0.08)] lg:hidden"
+        >
+          <ul className="flex gap-1">
+            {NAV_ITEMS.map((item) => {
+              const active = isNavActive(pathname, item)
+              const Icon = item.icon
+              return (
+                <li key={item.to} className="flex-1">
+                  <Link
+                    to={item.to}
+                    aria-current={active ? 'page' : undefined}
+                    className={cn(
+                      'flex h-14 flex-col items-center justify-center gap-0.5 rounded-[18px] text-xs',
+                      active
+                        ? 'bg-gray-100 font-bold text-gray-900'
+                        : 'font-medium text-gray-500',
+                    )}
+                  >
+                    <Icon />
+                    {item.label}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
+      )}
     </div>
   )
 }
