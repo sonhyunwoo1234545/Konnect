@@ -5,6 +5,7 @@ import { listPrograms } from '../data/programRepository'
 import {
   isMonthKey,
   monthTitle,
+  monthWeeks,
   shiftMonth,
   toEvents,
   toMonthKey,
@@ -44,14 +45,17 @@ export default function CalendarPage() {
   )
   const events = toEvents(saved)
   const rollingCount = saved.length - events.length
-  // Programs whose application period touches this month, plus rolling ones.
-  const monthStart = `${month}-01`
-  const monthEnd = `${month}-31`
+  // Programs whose application period touches any day shown on the grid (including the days of
+  // the neighbouring months in the first and last week), plus rolling ones. Bars hidden behind
+  // "+N" are therefore always in the list.
+  const weeks = monthWeeks(month)
+  const shownStart = weeks[0][0]
+  const shownEnd = weeks[weeks.length - 1][6]
   const listed = saved
     .filter(
       (program) =>
         program.deadline === null ||
-        (program.applyStart <= monthEnd && program.deadline >= monthStart),
+        (program.applyStart <= shownEnd && program.deadline >= shownStart),
     )
     .sort((a, b) => (a.deadline ?? '9999').localeCompare(b.deadline ?? '9999'))
 
@@ -120,7 +124,7 @@ export default function CalendarPage() {
           {listView ? (
             listed.length === 0 ? (
               <p className="px-3 py-8 text-center text-sm text-gray-700">
-                이 달에 신청 기간이 걸친 찜한 공고가 없어요.
+                이 달력에 보이는 기간에 신청 기간이 걸친 찜한 공고가 없어요.
               </p>
             ) : (
               <ul className="divide-y divide-gray-200 border-t border-gray-200">
