@@ -42,15 +42,16 @@ describe('ProgramCard', () => {
   it('shows category, organizer and deadline', () => {
     renderCard()
     expect(screen.getByText('장학')).toBeInTheDocument()
-    expect(screen.getByText('학생지원팀')).toBeInTheDocument()
     expect(screen.getByText('D-5')).toBeInTheDocument()
-    expect(screen.getByText('12월 16일(수) 마감')).toBeInTheDocument()
+    expect(
+      screen.getByText('학생지원팀 · 12월 16일(수) 마감'),
+    ).toBeInTheDocument()
   })
 
   it('shows rolling programs without a date', () => {
     renderCard({ ...PROGRAM, deadline: null })
     expect(screen.getByText('상시 모집')).toBeInTheDocument()
-    expect(screen.queryByText(/마감$/)).not.toBeInTheDocument()
+    expect(screen.getByText('학생지원팀')).toBeInTheDocument()
   })
 
   it('toggles the bookmark and saves it', () => {
