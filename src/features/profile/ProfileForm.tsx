@@ -95,8 +95,21 @@ function SelectRow({
 function GpaRow({ value }: { value: number | undefined }) {
   const id = useId()
   const errorId = `${id}-error`
-  const [text, setText] = useState(value === undefined ? '' : value.toFixed(2))
+  const format = (gpa: number | undefined) =>
+    gpa === undefined ? '' : gpa.toFixed(2)
+  const [text, setText] = useState(format(value))
   const [invalid, setInvalid] = useState(false)
+
+  // Follow changes made elsewhere (cleared on this page, another tab), but not the user's own
+  // typing: "3.8" and the saved 3.8 already agree, so the field is left as typed.
+  const [shownValue, setShownValue] = useState(value)
+  if (value !== shownValue) {
+    setShownValue(value)
+    if (parseGpaInput(text) !== value) {
+      setText(format(value))
+      setInvalid(false)
+    }
+  }
 
   function change(next: string) {
     setText(next)
