@@ -82,6 +82,25 @@ describe('MyPage', () => {
     expect(screen.getByRole('textbox', { name: '평균 학점' })).toHaveValue('')
   })
 
+  it('also clears an unsaved invalid GPA and its message', () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    renderApp('/me')
+    fireEvent.change(screen.getByLabelText('학년'), { target: { value: '3' } })
+    const gpa = screen.getByRole('textbox', { name: '평균 학점' })
+    fireEvent.change(gpa, { target: { value: '4.9' } })
+    expect(gpa).toHaveAttribute('aria-invalid', 'true')
+
+    fireEvent.click(
+      screen.getByRole('button', { name: '입력한 조건 모두 지우기' }),
+    )
+    const cleared = screen.getByRole('textbox', { name: '평균 학점' })
+    expect(cleared).toHaveValue('')
+    expect(cleared).not.toHaveAttribute('aria-invalid')
+    expect(
+      screen.queryByText('0.00부터 4.50까지, 소수 둘째 자리까지 적어 주세요'),
+    ).not.toBeInTheDocument()
+  })
+
   it('updates the detail page result after conditions change', () => {
     // Bookmark first so the my page links back to the program.
     renderApp('/programs/scholarship-merit')
