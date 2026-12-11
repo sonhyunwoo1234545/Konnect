@@ -1,16 +1,23 @@
 /*
- * Design tokens. Each color here becomes a Tailwind class (`bg-brand-navy`, `text-gray-700`, ...).
+ * Design tokens. Each color here becomes a Tailwind class (`bg-accent`, `text-gray-700`, ...).
  * Tailwind's default palette is removed so screens can only use these colors.
  * Usage and contrast ratios are documented in docs/DESIGN.md.
  */
 @theme {
   --color-*: initial;
 
-  /* Brand: taken from the logo */
+  /* Accent: buttons, links, selected states */
+  --color-accent: #2563eb;
+  --color-accent-strong: #1d4ed8;
+  --color-accent-weak: #eff6ff;
+
+  /* Brand: taken from the logo, used for the logo only */
   --color-brand-navy: #004f9f;
   --color-brand-navy-strong: #003e7e;
   --color-brand-navy-weak: #e8f1fb;
   --color-brand-yellow: #ffce44;
+  /* Outline for the yellow star so it stays visible on white (3:1 or more) */
+  --color-brand-yellow-strong: #a77b00;
   --color-brand-gray: #575756;
 
   /* Grays: text, borders and backgrounds */
@@ -23,8 +30,8 @@
   --color-gray-100: #f2f4f6;
 
   /* Status: text color on its `-weak` background */
-  --color-success: #1d6b3f;
-  --color-success-weak: #e7f6ef;
+  --color-success: #0b7a53;
+  --color-success-weak: #e3f6ee;
   --color-danger: #c81e2e;
   --color-danger-weak: #fdecee;
   --color-warning: #8a5a00;
@@ -32,6 +39,20 @@
 
   /* Deadline emphasis (D-day, closing today) on white */
   --color-urgent: #e02d3c;
+
+  /* Categories: text on its pastel background (all 5:1 or more) */
+  --color-cat-scholarship: #6e5200;
+  --color-cat-scholarship-bg: #ffe08a;
+  --color-cat-job: #8f3a0c;
+  --color-cat-job-bg: #ffc9a8;
+  --color-cat-global: #1f5e23;
+  --color-cat-global-bg: #b4deb6;
+  --color-cat-campus: #003c7a;
+  --color-cat-campus-bg: #b3d3f7;
+  --color-cat-academic: #4e2c8c;
+  --color-cat-academic-bg: #d5c8f2;
+  --color-cat-korean: #9a1248;
+  --color-cat-korean-bg: #f9c3d7;
 
   /* Typography */
   --font-sans:
