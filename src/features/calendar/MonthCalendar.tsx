@@ -10,7 +10,7 @@ import {
 } from './calendarModel'
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
-/** Lanes shown per week; more bars are summarised as "+N". */
+/** Lanes shown per week; more bars are summarised as "+N" in the row below them. */
 const MAX_LANES = 3
 
 // Written out in full so Tailwind can find every class name.
@@ -61,7 +61,7 @@ export default function MonthCalendar({
         return (
           <div
             key={week[0]}
-            className="relative grid min-h-[104px] grid-cols-7 border-t border-gray-200 lg:min-h-[113px]"
+            className="relative grid min-h-[124px] grid-cols-7 border-t border-gray-200"
           >
             {week.map((day, index) => {
               const inMonth = day.startsWith(month)
@@ -118,7 +118,7 @@ export default function MonthCalendar({
               ))}
             </ul>
             {hidden > 0 && (
-              <p className="absolute right-1 bottom-1 text-xs font-bold text-gray-700">
+              <p className="absolute top-[102px] right-1 text-xs leading-5 font-bold text-gray-700">
                 +{hidden}
                 <span className="sr-only">
                   개 더 있음, 목록으로 보기에서 확인
