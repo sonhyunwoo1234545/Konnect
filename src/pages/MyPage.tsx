@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { listPrograms } from '../data/programRepository'
 import { evaluateEligibility } from '../features/eligibility/eligibility'
@@ -40,6 +41,8 @@ export default function MyPage() {
   const bookmarks = useBookmarks()
   const today = useToday()
   const hasProfile = hasAnyProfileField(profile)
+  // Bumped on reset so the form remounts and also drops unsaved input and error messages.
+  const [formKey, setFormKey] = useState(0)
   const programs = listPrograms()
   const eligibleCount = programs.filter(
     (program) => evaluateEligibility(program, profile).status === 'eligible',
@@ -49,7 +52,10 @@ export default function MyPage() {
     .filter((program) => program !== undefined)
 
   function reset() {
-    if (window.confirm('입력한 조건을 모두 지울까요?')) clearProfile()
+    if (window.confirm('입력한 조건을 모두 지울까요?')) {
+      clearProfile()
+      setFormKey((key) => key + 1)
+    }
   }
 
   return (
@@ -70,7 +76,7 @@ export default function MyPage() {
       </div>
 
       <h2 className="mt-8 mb-3 text-lg font-extrabold">내 조건</h2>
-      <ProfileForm profile={profile} />
+      <ProfileForm key={formKey} profile={profile} />
       {hasProfile && (
         <button
           type="button"
