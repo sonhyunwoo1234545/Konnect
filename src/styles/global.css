@@ -4,7 +4,7 @@
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: var(--color-gray-100);
+    background-color: var(--color-white);
     color: var(--color-gray-900);
     -webkit-font-smoothing: antialiased;
   }
