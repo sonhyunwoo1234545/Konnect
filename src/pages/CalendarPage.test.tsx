@@ -148,6 +148,15 @@ describe('CalendarPage', () => {
     ).toBeInTheDocument()
   })
 
+  it('lists programs that only touch the days of the next month shown on the grid', () => {
+    // 2026-11's last week runs to 12-05; this program opens on 12-04.
+    toggleBookmark('scholarship-merit')
+    renderCalendar('/calendar?month=2026-11&view=list')
+    expect(
+      screen.getByRole('link', { name: /성적우수 장학생 선발/ }),
+    ).toBeInTheDocument()
+  })
+
   it('shows +N when a week has more bars than fit', () => {
     for (const id of [
       'scholarship-merit',
