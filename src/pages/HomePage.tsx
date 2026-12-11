@@ -244,6 +244,7 @@ export default function HomePage() {
         <EmptyState
           view={query.view}
           hasProfile={hasProfile}
+          hasBookmarks={bookmarks.length > 0}
           onReset={resetFilters}
         />
       )}
@@ -251,13 +252,19 @@ export default function HomePage() {
   )
 }
 
+/**
+ * The view-specific messages only apply when the view itself is empty; when search or a category
+ * hides everything, the general "no results" message with a reset button is shown instead.
+ */
 function EmptyState({
   view,
   hasProfile,
+  hasBookmarks,
   onReset,
 }: {
   view: ViewId
   hasProfile: boolean
+  hasBookmarks: boolean
   onReset: () => void
 }) {
   if (view === 'eligible' && !hasProfile) {
@@ -272,7 +279,7 @@ function EmptyState({
       </div>
     )
   }
-  if (view === 'saved') {
+  if (view === 'saved' && !hasBookmarks) {
     return (
       <div className="mt-10 text-center">
         <p className="font-semibold text-gray-900">아직 찜한 공고가 없어요</p>

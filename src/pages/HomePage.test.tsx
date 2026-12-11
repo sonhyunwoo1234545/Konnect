@@ -179,6 +179,17 @@ describe('HomePage views', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('?view=saved')
   })
 
+  it('tells filters apart from an empty 찜 view', () => {
+    toggleBookmark('global-exchange')
+    renderHome('/?view=saved&q=없는공고')
+    expect(
+      screen.queryByText('아직 찜한 공고가 없어요'),
+    ).not.toBeInTheDocument()
+    expect(screen.getByText('조건에 맞는 공고가 없어요')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '필터 초기화' }))
+    expect(cardTitles()).toEqual(['해외 교환학생 파견'])
+  })
+
   it('explains an empty 찜 view', () => {
     renderHome('/?view=saved')
     expect(screen.getByText('아직 찜한 공고가 없어요')).toBeInTheDocument()
