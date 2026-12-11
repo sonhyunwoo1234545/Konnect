@@ -22,7 +22,7 @@ export default function Chip({
       className={cn(
         'inline-flex h-9 shrink-0 items-center rounded-full border px-4 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-500',
         selected
-          ? 'border-brand-navy bg-brand-navy text-white'
+          ? 'border-accent bg-accent-weak font-semibold text-accent'
           : 'border-gray-200 bg-white text-gray-700 not-disabled:hover:bg-gray-100',
         className,
       )}
