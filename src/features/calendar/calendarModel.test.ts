@@ -58,6 +58,20 @@ describe('month helpers', () => {
     expect(isMonthKey('2026-1')).toBe(false)
     expect(isMonthKey(null)).toBe(false)
   })
+
+  it('rejects years outside the supported range', () => {
+    expect(isMonthKey('1970-01')).toBe(true)
+    expect(isMonthKey('2100-12')).toBe(true)
+    expect(isMonthKey('1969-12')).toBe(false)
+    expect(isMonthKey('9999-12')).toBe(false)
+    expect(isMonthKey('0050-01')).toBe(false)
+  })
+
+  it('builds the edge months of the range without running away', () => {
+    expect(monthWeeks('2100-12').length).toBeLessThanOrEqual(6)
+    expect(monthWeeks('2100-12').at(-1)!.at(-1)! >= '2100-12-31').toBe(true)
+    expect(monthWeeks('1970-01')[0]).toContain('1970-01-01')
+  })
 })
 
 describe('toEvents', () => {

@@ -26,10 +26,15 @@ export type MonthKey = string
 
 export const toMonthKey = (date: Date): MonthKey => toDateKey(date).slice(0, 7)
 
+/** Years the calendar accepts from the URL; outside this, dates are meaningless for the app. */
+export const MIN_YEAR = 1970
+export const MAX_YEAR = 2100
+
 export function isMonthKey(value: string | null): value is MonthKey {
   if (!value || !/^\d{4}-\d{2}$/.test(value)) return false
+  const year = Number(value.slice(0, 4))
   const month = Number(value.slice(5))
-  return month >= 1 && month <= 12
+  return year >= MIN_YEAR && year <= MAX_YEAR && month >= 1 && month <= 12
 }
 
 export function shiftMonth(month: MonthKey, by: number): MonthKey {
@@ -45,14 +50,17 @@ export function monthTitle(month: MonthKey) {
 /** Weeks (Sunday first) that cover the whole month, as date keys. */
 export function monthWeeks(month: MonthKey): string[][] {
   const first = parseDateKey(`${month}-01`)
-  const start = addDays(first, -first.getDay())
+  const last = new Date(first.getFullYear(), first.getMonth() + 1, 0)
   const weeks: string[][] = []
-  for (let cursor = start; ; cursor = addDays(cursor, 7)) {
-    const week = Array.from({ length: 7 }, (_, day) =>
-      toDateKey(addDays(cursor, day)),
+  // Compare dates, not strings, and never build more than the six weeks a month can span.
+  for (
+    let cursor = addDays(first, -first.getDay());
+    cursor <= last && weeks.length < 6;
+    cursor = addDays(cursor, 7)
+  ) {
+    weeks.push(
+      Array.from({ length: 7 }, (_, day) => toDateKey(addDays(cursor, day))),
     )
-    if (week[0].slice(0, 7) > month) break
-    weeks.push(week)
   }
   return weeks
 }
