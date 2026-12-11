@@ -96,6 +96,17 @@ describe('CalendarPage', () => {
     ).toBeInTheDocument()
   })
 
+  it.each(['9999-12', '0050-01'])(
+    'falls back to this month for the out-of-range month %s',
+    (month) => {
+      toggleBookmark('scholarship-merit')
+      renderCalendar(`/calendar?month=${month}`)
+      expect(
+        screen.getByRole('heading', { level: 2, name: '2026년 12월' }),
+      ).toBeInTheDocument()
+    },
+  )
+
   it('lists this month and rolling programs in the list view', () => {
     toggleBookmark('global-exchange') // ends 12-29
     toggleBookmark('job-mentoring') // rolling
