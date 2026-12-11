@@ -35,7 +35,7 @@ export default function ProgramCard({
     <article className="relative flex w-full flex-col rounded-2xl border border-gray-200 bg-white p-4 transition-shadow focus-within:shadow-md hover:shadow-md md:p-5">
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-wrap gap-1.5">
-          <Badge tone="brand">{categoryLabel(program.category)}</Badge>
+          <Badge tone="accent">{categoryLabel(program.category)}</Badge>
           {badges.map((badge) => (
             <Badge key={badge.label} tone={badge.tone}>
               {badge.label}
