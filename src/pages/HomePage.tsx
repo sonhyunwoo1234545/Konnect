@@ -127,7 +127,7 @@ export default function HomePage() {
           value={query.search}
           onChange={(event) => update({ search: event.target.value })}
           placeholder="공고 이름, 기관으로 검색"
-          className="h-full min-w-0 flex-1 bg-transparent pr-4 text-base text-gray-900 outline-none placeholder:text-gray-500"
+          className="h-full min-w-0 flex-1 bg-transparent pr-4 text-base text-gray-900 outline-none placeholder:text-gray-700"
         />
       </div>
       <p className="mt-2 text-xs text-gray-500">
