@@ -131,7 +131,8 @@ export default function HomePage() {
         />
       </div>
       <p className="mt-2 text-xs text-gray-500">
-        지금 보이는 공고는 서비스 시연을 위해 만든 예시예요.
+        지금 보이는 공고는 서비스 시연을 위해 만든 예시예요. 국민대학교 공식
+        서비스가 아니에요.
       </p>
 
       <div className="-mx-5 mt-3 flex items-center justify-between border-b border-gray-200 px-5">
