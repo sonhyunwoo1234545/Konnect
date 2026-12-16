@@ -4,7 +4,7 @@
 
 장학금, 인턴, 대외활동, 교환학생, 교내 프로그램처럼 여러 곳에 흩어진 공고를 한곳에서 보고, 내 조건으로 지원할 수 있는 것을 빠르게 찾는 서비스입니다.
 
-- **배포 URL:** 준비 중
+- **배포 URL:** https://kookminet.vercel.app
 - **발표 자료:** 준비 중
 - **시연 영상:** 준비 중
 
@@ -67,7 +67,7 @@
 | 폰트       | Pretendard                    |
 | 품질       | ESLint, Prettier              |
 | 테스트     | Vitest, React Testing Library |
-| 배포       | Vercel (예정)                 |
+| 배포       | Vercel                        |
 
 ## 시작하기
 
