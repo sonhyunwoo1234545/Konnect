@@ -7,7 +7,7 @@ import { SAMPLE_PROGRAMS, type SampleProgram } from './samplePrograms'
  * replacing these functions with API calls would not change any screen.
  */
 
-export const ANCHOR_KEY = 'konnect:sample-anchor'
+export const ANCHOR_KEY = 'kookminet:sample-anchor'
 
 const isDateKey = (value: unknown): value is string =>
   typeof value === 'string' &&
