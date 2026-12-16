@@ -1,10 +1,10 @@
 import type { HTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
 
-export type BadgeTone = 'brand' | 'success' | 'danger' | 'warning' | 'neutral'
+export type BadgeTone = 'accent' | 'success' | 'danger' | 'warning' | 'neutral'
 
 const tones: Record<BadgeTone, string> = {
-  brand: 'bg-brand-navy-weak text-brand-navy',
+  accent: 'bg-accent-weak text-accent',
   success: 'bg-success-weak text-success',
   danger: 'bg-danger-weak text-danger',
   warning: 'bg-warning-weak text-warning',
@@ -25,7 +25,7 @@ export default function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold',
+        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs leading-[18px] font-bold whitespace-nowrap',
         tones[tone],
         className,
       )}
