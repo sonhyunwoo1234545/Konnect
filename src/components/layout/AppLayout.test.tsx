@@ -36,6 +36,13 @@ describe('AppLayout navigation', () => {
     }
   })
 
+  it('links every logo home with the full service name', () => {
+    renderAt('/me')
+    const logos = screen.getAllByRole('link', { name: 'Kookminet' })
+    expect(logos.length).toBeGreaterThan(0)
+    for (const logo of logos) expect(logo).toHaveAttribute('href', '/')
+  })
+
   it('marks only the current tab in both menus', () => {
     renderAt('/calendar')
     for (const menu of menus()) {
