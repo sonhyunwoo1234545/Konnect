@@ -8,7 +8,7 @@ function Logo({ className }: { className?: string }) {
       to="/"
       className={cn('text-xl font-extrabold text-brand-navy', className)}
     >
-      Konnect
+      Kookminet
     </Link>
   )
 }

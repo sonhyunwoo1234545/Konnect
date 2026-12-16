@@ -9,7 +9,7 @@ export function parseBookmarks(raw: unknown): readonly string[] {
 }
 
 export const bookmarkStore = createLocalStore(
-  'konnect:bookmarks',
+  'kookminet:bookmarks',
   parseBookmarks,
   NO_BOOKMARKS,
 )

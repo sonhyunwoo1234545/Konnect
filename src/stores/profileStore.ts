@@ -46,7 +46,7 @@ export function parseProfile(raw: unknown): UserProfile {
 }
 
 export const profileStore = createLocalStore(
-  'konnect:profile',
+  'kookminet:profile',
   parseProfile,
   EMPTY_PROFILE,
 )
