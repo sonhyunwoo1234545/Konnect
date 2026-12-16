@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { Program, Requirement, UserProfile } from '../../domain/program'
-import { describeRequirement, evaluateEligibility } from './eligibility'
+import {
+  describeRequirement,
+  evaluateEligibility,
+  REQUIREMENT_LABELS,
+} from './eligibility'
 
 function program(
   requirements: Requirement[],
@@ -115,6 +119,19 @@ describe('evaluateEligibility', () => {
       condition: '평균 학점 3.5 이상',
       userValue: '3.80',
     })
+  })
+})
+
+describe('REQUIREMENT_LABELS', () => {
+  it('names every condition type with the field name used on the my page', () => {
+    expect(Object.values(REQUIREMENT_LABELS)).toEqual([
+      '학년',
+      '학적 상태',
+      '평균 학점',
+      '소득분위',
+      '내국인/유학생',
+      '단과대학',
+    ])
   })
 })
 
