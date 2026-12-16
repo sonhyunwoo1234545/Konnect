@@ -1,17 +1,7 @@
 import { Link, Outlet, useLocation } from 'react-router'
 import { cn } from '../../lib/cn'
+import Logo from './Logo'
 import { isNavActive, NAV_ITEMS } from './navItems'
-
-function Logo({ className }: { className?: string }) {
-  return (
-    <Link
-      to="/"
-      className={cn('text-xl font-extrabold text-brand-navy', className)}
-    >
-      Kookminet
-    </Link>
-  )
-}
 
 /** Detail pages bring their own back button and bottom actions, so the mobile bars step aside. */
 const isDetailPage = (pathname: string) => pathname.startsWith('/programs/')
@@ -29,7 +19,7 @@ export default function AppLayout() {
   return (
     <div className="min-h-dvh bg-white">
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-60 flex-col gap-7 border-r border-gray-200 bg-white px-4 py-6 lg:flex">
-        <Logo className="px-3.5 text-2xl" />
+        <Logo className="px-3 text-[23px]" />
         <nav aria-label="주요 메뉴">
           <ul className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
@@ -58,8 +48,10 @@ export default function AppLayout() {
       </aside>
 
       {!detail && (
-        <header className="sticky top-0 z-20 flex h-14 items-center bg-white px-5 lg:hidden">
-          <Logo />
+        <header className="sticky top-0 z-20 bg-white lg:hidden">
+          <div className="mx-auto flex h-14 w-full max-w-[600px] items-center px-5">
+            <Logo />
+          </div>
         </header>
       )}
 
