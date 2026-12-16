@@ -62,3 +62,30 @@ export function saveProfile(profile: UserProfile) {
 export function hasAnyProfileField(profile: UserProfile) {
   return Object.keys(profile).length > 0
 }
+
+/** Sets one field; `undefined` removes it. Invalid values are dropped like any stored value. */
+export function updateProfileField<K extends keyof UserProfile>(
+  field: K,
+  value: UserProfile[K] | undefined,
+) {
+  const next: UserProfile = { ...profileStore.read() }
+  if (value === undefined) delete next[field]
+  else next[field] = value
+  saveProfile(next)
+}
+
+export function clearProfile() {
+  profileStore.write(EMPTY_PROFILE)
+}
+
+/**
+ * Reads a GPA typed by the user: empty means "not entered", otherwise 0.00–4.50 with at most two
+ * decimals. Returns `null` when the text is not a valid GPA.
+ */
+export function parseGpaInput(text: string): number | undefined | null {
+  const trimmed = text.trim()
+  if (trimmed === '') return undefined
+  if (!/^\d(\.\d{1,2})?$/.test(trimmed)) return null
+  const value = Number(trimmed)
+  return value <= GPA_MAX ? value : null
+}
