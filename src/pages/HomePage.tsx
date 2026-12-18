@@ -1,4 +1,10 @@
-import { Link, useSearchParams } from 'react-router'
+import { useState } from 'react'
+import {
+  Link,
+  useLocation,
+  useNavigationType,
+  useSearchParams,
+} from 'react-router'
 import { SearchIcon, StarIcon } from '../components/icons/ActionIcons'
 import { buttonStyles } from '../components/ui/buttonStyles'
 import Chip from '../components/ui/Chip'
@@ -50,7 +56,8 @@ function useProgramQuery() {
     if (merged.category) nextParams.set('category', merged.category)
     if (merged.search) nextParams.set('q', merged.search)
     if (merged.sort !== DEFAULT_QUERY.sort) nextParams.set('sort', merged.sort)
-    setParams(nextParams, { replace: true })
+    // Marked so the page can tell its own URL updates from navigation (menu, back button).
+    setParams(nextParams, { replace: true, state: { fromFilters: true } })
   }
 
   return [query, update] as const
@@ -59,7 +66,27 @@ function useProgramQuery() {
 type Row = { program: Program; eligibility: Eligibility }
 
 export default function HomePage() {
-  const [query, update] = useProgramQuery()
+  const [query, updateUrl] = useProgramQuery()
+  const location = useLocation()
+  const navigationType = useNavigationType()
+  // The box keeps its own text: the URL is updated in a transition, and reading the box's value
+  // back from it lags behind typing, which breaks Korean (IME) composition ("인턴" → "ㅇ이인…").
+  // The text follows the URL only after navigation that this page did not start, such as the
+  // home menu or the back button.
+  const [searchText, setSearchText] = useState(query.search)
+  const [seenLocationKey, setSeenLocationKey] = useState(location.key)
+  if (location.key !== seenLocationKey) {
+    setSeenLocationKey(location.key)
+    // Only this page's own URL replacements are skipped. Back/forward ("POP") always follows the
+    // URL, even when it returns to an entry this page once replaced.
+    const ownUpdate =
+      navigationType === 'REPLACE' &&
+      (location.state as { fromFilters?: boolean } | null)?.fromFilters === true
+    if (!ownUpdate && query.search !== searchText) setSearchText(query.search)
+  }
+  // Other filters are merged with the box's text, which may be ahead of the URL while typing.
+  const update = (next: Partial<ProgramQuery>) =>
+    updateUrl({ search: searchText, ...next })
   const today = useToday()
   const profile = useProfile()
   const bookmarks = useBookmarks()
@@ -75,7 +102,7 @@ export default function HomePage() {
   // Search and sort apply everywhere; the view and the category narrow the list further.
   const searched: Row[] = queryPrograms(
     listPrograms(),
-    { ...query, category: null },
+    { ...query, search: searchText, category: null },
     today,
   ).map((program) => ({
     program,
@@ -94,7 +121,10 @@ export default function HomePage() {
     (row) => query.category === null || row.program.category === query.category,
   )
 
-  const resetFilters = () => update({ category: null, search: '' })
+  const resetFilters = () => {
+    setSearchText('')
+    update({ category: null, search: '' })
+  }
 
   return (
     <section>
@@ -124,8 +154,11 @@ export default function HomePage() {
         <input
           id="program-search"
           type="search"
-          value={query.search}
-          onChange={(event) => update({ search: event.target.value })}
+          value={searchText}
+          onChange={(event) => {
+            setSearchText(event.target.value)
+            update({ search: event.target.value })
+          }}
           placeholder="공고 이름, 기관으로 검색"
           className="h-full min-w-0 flex-1 bg-transparent pr-4 text-base text-gray-900 outline-none placeholder:text-gray-700"
         />
