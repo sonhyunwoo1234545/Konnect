@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { SearchIcon, StarIcon } from '../components/icons/ActionIcons'
 import { buttonStyles } from '../components/ui/buttonStyles'
 import Chip from '../components/ui/Chip'
@@ -51,7 +51,8 @@ function useProgramQuery() {
     if (merged.category) nextParams.set('category', merged.category)
     if (merged.search) nextParams.set('q', merged.search)
     if (merged.sort !== DEFAULT_QUERY.sort) nextParams.set('sort', merged.sort)
-    setParams(nextParams, { replace: true })
+    // Marked so the page can tell its own URL updates from navigation (menu, back button).
+    setParams(nextParams, { replace: true, state: { fromFilters: true } })
   }
 
   return [query, update] as const
@@ -60,11 +61,23 @@ function useProgramQuery() {
 type Row = { program: Program; eligibility: Eligibility }
 
 export default function HomePage() {
-  const [query, update] = useProgramQuery()
+  const [query, updateUrl] = useProgramQuery()
+  const location = useLocation()
   // The box keeps its own text: the URL is updated in a transition, and reading the box's value
   // back from it lags behind typing, which breaks Korean (IME) composition ("인턴" → "ㅇ이인…").
-  // The page remounts on navigation, so the initial value is enough to restore it from the URL.
+  // The text follows the URL only after navigation that this page did not start, such as the
+  // home menu or the back button.
   const [searchText, setSearchText] = useState(query.search)
+  const [seenLocationKey, setSeenLocationKey] = useState(location.key)
+  if (location.key !== seenLocationKey) {
+    setSeenLocationKey(location.key)
+    const fromFilters =
+      (location.state as { fromFilters?: boolean } | null)?.fromFilters === true
+    if (!fromFilters && query.search !== searchText) setSearchText(query.search)
+  }
+  // Other filters are merged with the box's text, which may be ahead of the URL while typing.
+  const update = (next: Partial<ProgramQuery>) =>
+    updateUrl({ search: searchText, ...next })
   const today = useToday()
   const profile = useProfile()
   const bookmarks = useBookmarks()

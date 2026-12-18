@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
+import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SAMPLE_PROGRAMS } from '../data/samplePrograms'
 import { bookmarkStore, toggleBookmark } from '../stores/bookmarkStore'
@@ -21,6 +21,7 @@ function renderHome(path = '/') {
             <>
               <HomePage />
               <LocationProbe />
+              <Link to="/">홈 메뉴</Link>
             </>
           }
         />
@@ -144,6 +145,28 @@ describe('HomePage list', () => {
     }
     expect(screen.getByTestId('location')).toHaveTextContent(
       `?q=${encodeURIComponent('인턴')}`,
+    )
+  })
+
+  it('clears the search when the home menu is opened again', () => {
+    renderHome('/?q=교환')
+    expect(cardTitles()).toEqual(['해외 교환학생 파견'])
+    fireEvent.click(screen.getByRole('link', { name: '홈 메뉴' }))
+    expect(screen.getByRole('searchbox', { name: '공고 검색' })).toHaveValue('')
+    expect(cardTitles()).toHaveLength(SAMPLE_PROGRAMS.length)
+  })
+
+  it('keeps the typed search when another filter changes', () => {
+    renderHome()
+    fireEvent.change(screen.getByRole('searchbox', { name: '공고 검색' }), {
+      target: { value: '장학' },
+    })
+    fireEvent.click(chip('장학'))
+    expect(screen.getByRole('searchbox', { name: '공고 검색' })).toHaveValue(
+      '장학',
+    )
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      'category=scholarship',
     )
   })
 
