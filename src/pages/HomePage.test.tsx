@@ -1,5 +1,12 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { Link, MemoryRouter, Route, Routes, useLocation } from 'react-router'
+import {
+  Link,
+  MemoryRouter,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { SAMPLE_PROGRAMS } from '../data/samplePrograms'
 import { bookmarkStore, toggleBookmark } from '../stores/bookmarkStore'
@@ -9,6 +16,15 @@ import HomePage from './HomePage'
 function LocationProbe() {
   const location = useLocation()
   return <output data-testid="location">{location.search}</output>
+}
+
+function BackButton() {
+  const navigate = useNavigate()
+  return (
+    <button type="button" onClick={() => navigate(-1)}>
+      뒤로 가기
+    </button>
+  )
 }
 
 function renderHome(path = '/') {
@@ -22,6 +38,7 @@ function renderHome(path = '/') {
               <HomePage />
               <LocationProbe />
               <Link to="/">홈 메뉴</Link>
+              <BackButton />
             </>
           }
         />
@@ -154,6 +171,20 @@ describe('HomePage list', () => {
     fireEvent.click(screen.getByRole('link', { name: '홈 메뉴' }))
     expect(screen.getByRole('searchbox', { name: '공고 검색' })).toHaveValue('')
     expect(cardTitles()).toHaveLength(SAMPLE_PROGRAMS.length)
+  })
+
+  it('restores the search when going back after the home menu', () => {
+    renderHome()
+    const box = () => screen.getByRole('searchbox', { name: '공고 검색' })
+    fireEvent.change(box(), { target: { value: '교환' } })
+    fireEvent.click(screen.getByRole('link', { name: '홈 메뉴' }))
+    expect(box()).toHaveValue('')
+    fireEvent.click(screen.getByRole('button', { name: '뒤로 가기' }))
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      `?q=${encodeURIComponent('교환')}`,
+    )
+    expect(box()).toHaveValue('교환')
+    expect(cardTitles()).toEqual(['해외 교환학생 파견'])
   })
 
   it('keeps the typed search when another filter changes', () => {

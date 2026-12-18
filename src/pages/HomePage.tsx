@@ -1,5 +1,10 @@
 import { useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router'
+import {
+  Link,
+  useLocation,
+  useNavigationType,
+  useSearchParams,
+} from 'react-router'
 import { SearchIcon, StarIcon } from '../components/icons/ActionIcons'
 import { buttonStyles } from '../components/ui/buttonStyles'
 import Chip from '../components/ui/Chip'
@@ -63,6 +68,7 @@ type Row = { program: Program; eligibility: Eligibility }
 export default function HomePage() {
   const [query, updateUrl] = useProgramQuery()
   const location = useLocation()
+  const navigationType = useNavigationType()
   // The box keeps its own text: the URL is updated in a transition, and reading the box's value
   // back from it lags behind typing, which breaks Korean (IME) composition ("인턴" → "ㅇ이인…").
   // The text follows the URL only after navigation that this page did not start, such as the
@@ -71,9 +77,12 @@ export default function HomePage() {
   const [seenLocationKey, setSeenLocationKey] = useState(location.key)
   if (location.key !== seenLocationKey) {
     setSeenLocationKey(location.key)
-    const fromFilters =
+    // Only this page's own URL replacements are skipped. Back/forward ("POP") always follows the
+    // URL, even when it returns to an entry this page once replaced.
+    const ownUpdate =
+      navigationType === 'REPLACE' &&
       (location.state as { fromFilters?: boolean } | null)?.fromFilters === true
-    if (!fromFilters && query.search !== searchText) setSearchText(query.search)
+    if (!ownUpdate && query.search !== searchText) setSearchText(query.search)
   }
   // Other filters are merged with the box's text, which may be ahead of the URL while typing.
   const update = (next: Partial<ProgramQuery>) =>
