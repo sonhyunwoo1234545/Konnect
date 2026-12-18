@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { SearchIcon, StarIcon } from '../components/icons/ActionIcons'
 import { buttonStyles } from '../components/ui/buttonStyles'
@@ -60,6 +61,10 @@ type Row = { program: Program; eligibility: Eligibility }
 
 export default function HomePage() {
   const [query, update] = useProgramQuery()
+  // The box keeps its own text: the URL is updated in a transition, and reading the box's value
+  // back from it lags behind typing, which breaks Korean (IME) composition ("인턴" → "ㅇ이인…").
+  // The page remounts on navigation, so the initial value is enough to restore it from the URL.
+  const [searchText, setSearchText] = useState(query.search)
   const today = useToday()
   const profile = useProfile()
   const bookmarks = useBookmarks()
@@ -75,7 +80,7 @@ export default function HomePage() {
   // Search and sort apply everywhere; the view and the category narrow the list further.
   const searched: Row[] = queryPrograms(
     listPrograms(),
-    { ...query, category: null },
+    { ...query, search: searchText, category: null },
     today,
   ).map((program) => ({
     program,
@@ -94,7 +99,10 @@ export default function HomePage() {
     (row) => query.category === null || row.program.category === query.category,
   )
 
-  const resetFilters = () => update({ category: null, search: '' })
+  const resetFilters = () => {
+    setSearchText('')
+    update({ category: null, search: '' })
+  }
 
   return (
     <section>
@@ -124,8 +132,11 @@ export default function HomePage() {
         <input
           id="program-search"
           type="search"
-          value={query.search}
-          onChange={(event) => update({ search: event.target.value })}
+          value={searchText}
+          onChange={(event) => {
+            setSearchText(event.target.value)
+            update({ search: event.target.value })
+          }}
           placeholder="공고 이름, 기관으로 검색"
           className="h-full min-w-0 flex-1 bg-transparent pr-4 text-base text-gray-900 outline-none placeholder:text-gray-700"
         />

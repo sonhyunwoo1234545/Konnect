@@ -135,6 +135,18 @@ describe('HomePage list', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('?sort=latest')
   })
 
+  it('keeps every keystroke in the search box and mirrors it to the URL', () => {
+    renderHome()
+    const box = screen.getByRole('searchbox', { name: '공고 검색' })
+    for (const text of ['인', '인터', '인턴']) {
+      fireEvent.change(box, { target: { value: text } })
+      expect(box).toHaveValue(text)
+    }
+    expect(screen.getByTestId('location')).toHaveTextContent(
+      `?q=${encodeURIComponent('인턴')}`,
+    )
+  })
+
   it('resets search and category with the reset chip', () => {
     renderHome('/?category=korean&q=특강')
     fireEvent.click(chip('초기화'))
